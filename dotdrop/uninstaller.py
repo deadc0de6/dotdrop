@@ -80,7 +80,10 @@ class Uninstaller:
         for sub in os.listdir(dirpath):
             subpath = os.path.join(dirpath, sub)
             subsrc = os.path.join(srcpath, sub)
-            if not os.path.lexists(subsrc):
+            # a backup means dotdrop replaced a file here, restore it
+            # even if it isn't in the dotpath anymore
+            if not os.path.lexists(subsrc) and \
+                    not os.path.exists(f'{subpath}{self.backup_suffix}'):
                 self.log.dbg(f'{subpath} not in dotpath, keeping it')
                 continue
             if os.path.isdir(subpath) and not os.path.islink(subpath):
