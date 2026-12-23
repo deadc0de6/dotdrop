@@ -75,6 +75,22 @@ class TestUtils(unittest.TestCase):
         self.assertTrue(_match_ignore_pattern('', '', debug=True))
         self.assertEqual(get_module_from_path(None), None)
 
+    def test_get_module_from_path_name(self):
+        """module name only drops a trailing .py"""
+        tmpdir = get_tempdir()
+        self.addCleanup(clean, tmpdir)
+
+        for fname, expected in [('happy.py', 'happy'),
+                                ('sunny.py', 'sunny'),
+                                ('plugin.py', 'plugin'),
+                                ('helpers', 'helpers')]:
+            path, _ = create_random_file(tmpdir, content='VALUE = 1\n')
+            target = os.path.join(tmpdir, fname)
+            os.rename(path, target)
+            mod = get_module_from_path(target)
+            self.assertEqual(mod.__name__, expected)
+            self.assertEqual(mod.VALUE, 1)
+
     def test_dependencies_met(self):
         """dependencies met"""
         oimport = __import__
