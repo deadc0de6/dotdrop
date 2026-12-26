@@ -440,7 +440,9 @@ def get_module_from_path(path):
     """get module from path"""
     if not path or not os.path.exists(path):
         return None
-    module_name = os.path.basename(path).rstrip('.py')
+    module_name = os.path.basename(path)
+    if module_name.endswith('.py'):
+        module_name = module_name[:-len('.py')]
     # allow any type of files
     importlib.machinery.SOURCE_SUFFIXES.append('')
     # import module
