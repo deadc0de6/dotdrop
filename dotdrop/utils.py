@@ -442,9 +442,11 @@ def get_module_from_path(path):
         return None
     module_name = os.path.basename(path).rstrip('.py')
     # allow any type of files
-    importlib.machinery.SOURCE_SUFFIXES.append('')
+    loader = importlib.machinery.SourceFileLoader(module_name, path)
     # import module
-    spec = importlib.util.spec_from_file_location(module_name, path)
+    spec = importlib.util.spec_from_file_location(module_name,
+                                                  path,
+                                                  loader=loader)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

@@ -8,6 +8,7 @@ basic unittest for misc stuff
 # pylint: disable=W0231
 # pylint: disable=W0212
 
+import importlib.machinery
 import json
 import os
 import sys
@@ -74,6 +75,25 @@ class TestUtils(unittest.TestCase):
         self.assertTrue(content_empty(b'\n'))
         self.assertTrue(_match_ignore_pattern('', '', debug=True))
         self.assertEqual(get_module_from_path(None), None)
+
+    def test_get_module_from_path_anyfile(self):
+        """module loading works for any file type"""
+        suffixes = list(importlib.machinery.SOURCE_SUFFIXES)
+        tmpdir = get_tempdir()
+        self.addCleanup(clean, tmpdir)
+
+        for fname in ['funcs', 'funcs.py', 'funcs.txt']:
+            path, _ = create_random_file(tmpdir, content='VALUE = 1\n')
+            target = os.path.join(tmpdir, fname)
+            os.rename(path, target)
+            mod = get_module_from_path(target)
+            self.assertIsNotNone(mod)
+            self.assertEqual(mod.VALUE, 1)
+
+        # loading a module must not mutate the global suffixes
+        self.assertEqual(list(importlib.machinery.SOURCE_SUFFIXES),
+                         suffixes)
+        self.assertNotIn('', importlib.machinery.SOURCE_SUFFIXES)
 
     def test_dependencies_met(self):
         """dependencies met"""
