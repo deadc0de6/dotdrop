@@ -106,12 +106,29 @@ echo "trans:${pro_templ}" > "${tmps_dotpath}"/trans
 # create files to have backup kicks in
 content="content-in-fs"
 echo "${content}" > "${tmpd}"/x
+# a file dotdrop does not manage, inside a directory dotfile
+mkdir -p "${tmpd}"/y
+echo "${content}" > "${tmpd}"/y/unmanaged
+# a file dotdrop replaces and does not manage anymore at uninstall
+echo "${content}" > "${tmpd}"/y/original
+echo "content-in-dotpath" > "${tmps_dotpath}"/y/original
 
 # install
 cd "${ddpath}" && ${bin} install -c "${cfg}" -f -p p1 | grep '^5 dotfile(s) installed.$'
 
 # uninstall dry
 cd "${ddpath}" && ${bin} uninstall --dry -c "${cfg}" -f -p p1
+
+# not managed anymore
+[ ! -e "${tmpd}"/y/original.dotdropbak ] && echo "no backup of original" && exit 1
+rm "${tmps_dotpath}"/y/original
+
+# uninstall keeps files dotdrop did not install
+cd "${ddpath}" && ${bin} uninstall -c "${cfg}" -f -p p1
+[ ! -e "${tmpd}"/y/unmanaged ] && echo "unmanaged file removed" && exit 1
+[ -e "${tmpd}"/y/file ] && echo "d_y file not uninstalled" && exit 1
+grep "^${content}$" "${tmpd}"/y/original >/dev/null || (echo "original not restored" && exit 1)
+[ -e "${tmpd}"/y/original.dotdropbak ] && echo "backup of original left" && exit 1
 
 echo "OK"
 exit 0
