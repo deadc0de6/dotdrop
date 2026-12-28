@@ -697,13 +697,17 @@ def cmd_files(opts):
             src = os.path.join(opts.dotpath, dotfile.src)
             if not Templategen.path_is_template(src):
                 continue
+        chmod = dotfile.chmod
+        if isinstance(chmod, int):
+            # the special keyword "preserve" is shown as is
+            chmod = f'{chmod:o}'
         if opts.files_grepable:
             fmt = f'{dotfile.key},'
             fmt += f'dst:{dotfile.dst},'
             fmt += f'src:{dotfile.src},'
             fmt += f'link:{dotfile.link.name.lower()}'
             if dotfile.chmod:
-                fmt += f',chmod:{dotfile.chmod:o}'
+                fmt += f',chmod:{chmod}'
             else:
                 fmt += ',chmod:None'
             LOG.raw(fmt)
@@ -713,7 +717,7 @@ def cmd_files(opts):
             LOG.sub(f'src: {dotfile.src}')
             LOG.sub(f'link: {dotfile.link.name.lower()}')
             if dotfile.chmod:
-                LOG.sub(f'chmod: {dotfile.chmod:o}')
+                LOG.sub(f'chmod: {chmod}')
     LOG.log('')
 
 

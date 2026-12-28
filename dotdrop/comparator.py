@@ -8,6 +8,7 @@ handle the comparison of two dotfiles
 import os
 
 # local imports
+from dotdrop.cfg_yaml import CfgYaml
 from dotdrop.logger import Logger
 from dotdrop.ftree import FTreeDir
 from dotdrop.utils import must_ignore, diff, \
@@ -34,6 +35,7 @@ class Comparator:
         diff local_path (dotdrop dotfile) and
         deployed_path (destination file)
         If mode is None, rights will be read from local_path
+        If mode is "preserve", rights are not compared
         """
         if not ignore:
             ignore = []
@@ -82,7 +84,8 @@ class Comparator:
         self.log.dbg(f'\"{local_path}\" is a directory')
         ret = ''
         if recurse:
-            ret = self._comp_dir(local_path, deployed_path, ignore)
+            ret = self._comp_dir(local_path, deployed_path, ignore,
+                                 mode=mode)
         if not ret:
             ret = self._comp_mode(local_path, deployed_path, mode=mode)
         return ret
@@ -91,7 +94,10 @@ class Comparator:
         """
         compare mode
         If mode is None, rights will be read on local_path
+        If mode is "preserve", rights are not compared
         """
+        if mode == CfgYaml.chmod_ignore:
+            return ''
         local_mode = mode
         if not local_mode:
             local_mode = get_file_perm(local_path)
@@ -116,7 +122,7 @@ class Comparator:
             return ''
         return self._diff(local_path, deployed_path, header=True)
 
-    def _comp_dir(self, local_path, deployed_path, ignore):
+    def _comp_dir(self, local_path, deployed_path, ignore, mode=None):
         """compare a directory"""
         self.log.dbg(f'compare directory {local_path} with {deployed_path}')
         if not os.path.exists(deployed_path):
@@ -133,9 +139,10 @@ class Comparator:
         if not os.path.isdir(deployed_path):
             return f'\"{deployed_path}\" is a file\n'
 
-        return self._compare_dirs2(local_path, deployed_path, ignore)
+        return self._compare_dirs2(local_path, deployed_path, ignore,
+                                   mode=mode)
 
-    def _compare_dirs2(self, local_path, deployed_path, ignore):
+    def _compare_dirs2(self, local_path, deployed_path, ignore, mode=None):
         """compare directories"""
         self.log.dbg(f'compare dirs {local_path} and {deployed_path}')
         ret = []
@@ -161,11 +168,14 @@ class Comparator:
         # test for content difference
         # and mode difference
         self.log.dbg(f'common files {common}')
+        # a mode only applies to the directory itself
+        # but "preserve" applies to its content as well
+        submode = mode if mode == CfgYaml.chmod_ignore else None
         for i in common:
             source_file = os.path.join(local_path, i)
             deployed_file = os.path.join(deployed_path, i)
             subret = self._compare(source_file, deployed_file,
-                                   ignore=None, mode=None,
+                                   ignore=None, mode=submode,
                                    recurse=False)
             ret.extend(subret)
 
