@@ -66,6 +66,9 @@ class Cmd(DictParser):
         if templater:
             action = self._get_action(templater, debug)
         args = self._get_args(templater)
+        if action is False or args is False:
+            # undefined variable
+            return False
         if debug and args:
             self.log.dbg('action args:')
             for cnt, arg in enumerate(args):
