@@ -26,7 +26,7 @@ from dotdrop.comparator import Comparator
 from dotdrop.importer import Importer
 from dotdrop.utils import get_tmpdir, removepath, \
     uniq_list, ignores_to_absolute, dependencies_met, \
-    adapt_workers, check_version, pivot_path, dir_empty
+    adapt_workers, check_version, pivot_path, dir_empty, samefile
 from dotdrop.linktypes import LinkTypes
 from dotdrop.exceptions import YamlException, \
     UndefinedException, UnmetDependency, \
@@ -139,7 +139,7 @@ def _dotfile_compare(opts, dotfile, tmp):
     # is a symlink pointing to itself
     asrc = os.path.join(opts.dotpath, os.path.expanduser(src))
     adst = os.path.expanduser(dotfile.dst)
-    if os.path.samefile(asrc, adst):
+    if samefile(asrc, adst):
         line = f'=> compare {dotfile.key}: diffing with \"{dotfile.dst}\"'
         LOG.dbg(line)
         LOG.dbg('points to itself')

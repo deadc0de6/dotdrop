@@ -55,10 +55,11 @@ class Comparator:
 
         # test existence
         if not os.path.exists(local_path):
+            if self.ignore_missing_in_dotdrop:
+                return ''
+            return f'=> \"{deployed_path}\" does not exist in dotdrop\n'
+        if not os.path.exists(deployed_path):
             return f'=> \"{local_path}\" does not exist on destination\n'
-        if not self.ignore_missing_in_dotdrop:
-            if not os.path.exists(deployed_path):
-                return f'=> \"{deployed_path}\" does not exist in dotdrop\n'
 
         # test type of file
         if os.path.isdir(local_path) and not os.path.isdir(deployed_path):
