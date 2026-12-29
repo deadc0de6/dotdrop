@@ -862,7 +862,7 @@ class Installer:
     @classmethod
     def _write_content_to_file(cls, content, src, dst):
         """write content to file"""
-        if content:
+        if content is not None:
             # write content the file
             try:
                 with open(dst, 'wb') as file:
@@ -977,13 +977,13 @@ class Installer:
         """
         # check file content
         tmp = None
-        if content:
+        if content is not None:
             tmp = write_to_tmpfile(content)
             src = tmp
         ret = fastdiff(src, dst)
         if ret:
             self.log.dbg('content differ')
-        if content:
+        if content is not None:
             # ignore error
             removepath(tmp)
         return ret
@@ -995,7 +995,7 @@ class Installer:
         returns diff string ('' if same)
         """
         tmp = None
-        if content:
+        if content is not None:
             tmp = write_to_tmpfile(content)
             src = tmp
         diff = diffit(modified=src, original=dst,
