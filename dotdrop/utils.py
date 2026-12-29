@@ -265,11 +265,12 @@ def _must_ignore(path, ignores, neg_ignores,
     #     LOG.dbg(msg, force=True)
     #     msg = f'neg ignore pattern: {neg_ignores}'
     #     LOG.dbg(msg, force=True)
-    match_ignore_pattern = []
+    matched = False
     # test for ignore pattern
     for pattern in ignores:
         if _match_ignore_pattern(path, pattern, debug=debug):
-            match_ignore_pattern.append(path)
+            matched = True
+    ignored = matched
 
     # remove negative match
     neg_ignore_cnt = 0
@@ -287,10 +288,8 @@ def _must_ignore(path, ignores, neg_ignores,
             msg = f'MATCH negative ignore \"{pattern}\" against {path}'
             LOG.dbg(msg, force=True)
 
-        # remove from the list
-        try:
-            match_ignore_pattern.remove(path)
-        except ValueError:
+        ignored = False
+        if not matched:
             warn = 'no files that are currently being '
             warn += f'ignored match \"{pattern}\". In order '
             warn += 'for a negative ignore pattern '
@@ -299,7 +298,7 @@ def _must_ignore(path, ignores, neg_ignores,
             warn += 'previous ignore pattern.'
             LOG.warn(warn)
 
-    if len(match_ignore_pattern) < 1:
+    if not ignored:
         # if debug:
         #     LOG.dbg(f'NOT ignoring \"{path}\"', force=True)
         return False
