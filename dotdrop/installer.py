@@ -445,10 +445,13 @@ class Installer:
                 'replace with empty directory?',
             ])
 
-            if self.safe and not self.log.ask(msg):
-                return False, 'aborted'
-            os.unlink(dst)
-            self._create_dirs(dst)
+            if self.dry:
+                self.log.dry(f'would remove regular file "{dst}"')
+            else:
+                if self.safe and not self.log.ask(msg):
+                    return False, 'aborted'
+                os.unlink(dst)
+                self._create_dirs(dst)
 
         children = os.listdir(parent)
         if self.remove_existing_in_dir:
