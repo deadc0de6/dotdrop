@@ -82,5 +82,9 @@ for key in f_abc f_ghi; do
   echo "${out}" | grep "compare ${key}" >/dev/null || (echo "${key} not compared" && exit 1)
 done
 
+# each message names the side where the file is missing
+echo "${out}" | grep '/abc" does not exist on destination$' >/dev/null || (echo "bad message for abc" && exit 1)
+echo "${out}" | grep "${tmpd}"'/def" does not exist in dotdrop$' >/dev/null || (echo "bad message for def" && exit 1)
+
 echo "OK"
 exit 0
